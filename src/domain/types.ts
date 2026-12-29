@@ -142,6 +142,8 @@ export interface ITaxRulePackage {
   jurisdictions: ITaxJurisdiction[];
   rules: ITaxRule[];
   manifestChecksum?: string;
+  manifestSignature?: string;
+  signingKeyId?: string;
   generatedAt: string;
 }
 

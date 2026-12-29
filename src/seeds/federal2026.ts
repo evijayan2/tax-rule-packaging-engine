@@ -1,13 +1,15 @@
 import type { ITaxRulePackage } from "../domain/types.js";
 
 /**
- * Authoritative 2026 Federal Tax Rule Package for Social Security, Medicare, FIT Withholding, and Standard Mileage.
- * Governed by IRS Publication 15 (Circular E), IRS Publication 15-T, and IRS Notice 2026-08.
+ * Authoritative 2026 Federal Tax Rule Package for Social Security, Medicare, FIT Withholding,
+ * Standard Mileage, Form 1099-NEC Reporting Threshold, and FUTA.
+ * Governed by SSA 2026 Wage Base, IRS Rev. Proc. 2025-32 (IR-2025-103), Pub 15 (Circular E) 2026,
+ * Pub 15-T 2026, Notice 2026-10 (IR-2025-128), Announcement 2026-11 (IRB 2026-29), and Pub. L. 119-21.
  */
 export const federalTaxPackage2026: ITaxRulePackage = {
   packageCode: "US-FED-2026",
   name: "United States Federal Statutory Tax Rules 2026",
-  version: "1.0.0",
+  version: "1.1.0",
   jurisdictionCode: "US-FED",
   generatedAt: "2026-01-01T00:00:00.000Z",
   jurisdictions: [
@@ -25,7 +27,7 @@ export const federalTaxPackage2026: ITaxRulePackage = {
       category: "WITHHOLDING",
       taxType: "FICA_SOCIAL_SECURITY",
       jurisdictionCode: "US-FED",
-      description: "Federal Old-Age, Survivors, and Disability Insurance employee withholding rate of 6.2% up to annual wage cap.",
+      description: "Federal Old-Age, Survivors, and Disability Insurance employee withholding rate of 6.2% up to annual wage cap of $184,500.",
       versions: [
         {
           versionCode: "FED-FICA-SS-2026-v1",
@@ -34,7 +36,7 @@ export const federalTaxPackage2026: ITaxRulePackage = {
           ruleType: "FLAT_RATE",
           ruleData: {
             rate: 0.062,
-            wageCap: 176100
+            wageCap: 184500
           },
           effectiveFrom: "2026-01-01T00:00:00.000Z",
           effectiveTo: null,
@@ -44,11 +46,20 @@ export const federalTaxPackage2026: ITaxRulePackage = {
             {
               authority: "IRS",
               title: "IRS Publication 15 (Circular E) 2026",
-              statuteReference: "26 U.S. Code § 3101(a)",
+              statuteReference: "26 U.S. Code § 3101(a); 42 U.S. Code § 430",
               sourceUrl: "https://www.irs.gov/publications/p15",
               publicationDate: "2025-12-15",
               citationTier: "TIER_1_OFFICIAL",
-              excerpt: "The 2026 social security tax rate is 6.2% for the employee. The social security wage base limit is $176,100."
+              excerpt: "The 2026 social security tax rate is 6.2% each for the employee and employer. The social security wage base limit is $184,500."
+            },
+            {
+              authority: "SSA",
+              title: "Social Security Administration 2026 Contribution and Benefit Base",
+              statuteReference: "42 U.S. Code § 430",
+              sourceUrl: "https://www.ssa.gov/oact/cola/cbb.html",
+              publicationDate: "2025-10-24",
+              citationTier: "TIER_1_OFFICIAL",
+              excerpt: "For earnings in 2026, the OASDI taxable maximum (wage base limit) is $184,500."
             }
           ],
           testCases: [
@@ -60,14 +71,14 @@ export const federalTaxPackage2026: ITaxRulePackage = {
             },
             {
               id: "tc-fed-ss-02",
-              description: "Partial wage cap threshold reach",
-              inputPayload: { grossWages: 10000, priorCumulativeWages: 170000 },
-              expectedOutput: { taxAmount: 378.2, taxableWages: 6100, effectiveRate: 0.062 }
+              description: "Partial wage cap threshold reach crossing $184,500",
+              inputPayload: { grossWages: 10000, priorCumulativeWages: 180000 },
+              expectedOutput: { taxAmount: 279.0, taxableWages: 4500, effectiveRate: 0.062 }
             },
             {
               id: "tc-fed-ss-03",
-              description: "Prior cumulative wages strictly exceeds wage cap",
-              inputPayload: { grossWages: 5000, priorCumulativeWages: 180000 },
+              description: "Prior cumulative wages strictly exceeds $184,500 wage cap",
+              inputPayload: { grossWages: 5000, priorCumulativeWages: 190000 },
               expectedOutput: { taxAmount: 0.0, taxableWages: 0, effectiveRate: 0.062 }
             }
           ]
@@ -128,7 +139,7 @@ export const federalTaxPackage2026: ITaxRulePackage = {
       category: "WITHHOLDING",
       taxType: "FEDERAL_INCOME_TAX",
       jurisdictionCode: "US-FED",
-      description: "Percentage method income tax withholding tables (IRS Pub 15-T).",
+      description: "Percentage method income tax withholding tables (IRS Rev. Proc. 2025-32 and Pub 15-T 2026).",
       versions: [
         {
           versionCode: "FED-FIT-2026-v1",
@@ -137,24 +148,47 @@ export const federalTaxPackage2026: ITaxRulePackage = {
           ruleType: "BRACKET_PERCENTAGE",
           ruleData: {
             standardAllowances: {
-              SINGLE: 14600,
-              MARRIED_FILING_JOINTLY: 29200,
-              HEAD_OF_HOUSEHOLD: 21900
+              SINGLE: 16100,
+              MARRIED_FILING_JOINTLY: 32200,
+              HEAD_OF_HOUSEHOLD: 24150,
+              MARRIED_FILING_SEPARATELY: 16100
             },
             brackets: {
               MARRIED_FILING_JOINTLY: [
-                { incomeFrom: 0, incomeTo: 23200, over: 0, max: 23200, marginalRate: 0.10, rate: 0.10, baseTax: 0 },
-                { incomeFrom: 23200, incomeTo: 94300, over: 23200, max: 94300, marginalRate: 0.12, rate: 0.12, baseTax: 2320 },
-                { incomeFrom: 94300, incomeTo: 201050, over: 94300, max: 201050, marginalRate: 0.22, rate: 0.22, baseTax: 10852 },
-                { incomeFrom: 201050, incomeTo: 383900, over: 201050, max: 383900, marginalRate: 0.24, rate: 0.24, baseTax: 34337 },
-                { incomeFrom: 383900, incomeTo: null, over: 383900, max: null, marginalRate: 0.32, rate: 0.32, baseTax: 78221 }
+                { incomeFrom: 0, incomeTo: 24800, over: 0, max: 24800, marginalRate: 0.10, rate: 0.10, baseTax: 0 },
+                { incomeFrom: 24800, incomeTo: 100800, over: 24800, max: 100800, marginalRate: 0.12, rate: 0.12, baseTax: 2480 },
+                { incomeFrom: 100800, incomeTo: 211400, over: 100800, max: 211400, marginalRate: 0.22, rate: 0.22, baseTax: 11600 },
+                { incomeFrom: 211400, incomeTo: 403550, over: 211400, max: 403550, marginalRate: 0.24, rate: 0.24, baseTax: 35932 },
+                { incomeFrom: 403550, incomeTo: 512450, over: 403550, max: 512450, marginalRate: 0.32, rate: 0.32, baseTax: 82048 },
+                { incomeFrom: 512450, incomeTo: 768700, over: 512450, max: 768700, marginalRate: 0.35, rate: 0.35, baseTax: 116896 },
+                { incomeFrom: 768700, incomeTo: null, over: 768700, max: null, marginalRate: 0.37, rate: 0.37, baseTax: 206583.5 }
               ],
               SINGLE: [
-                { incomeFrom: 0, incomeTo: 11600, over: 0, max: 11600, marginalRate: 0.10, rate: 0.10, baseTax: 0 },
-                { incomeFrom: 11600, incomeTo: 47150, over: 11600, max: 47150, marginalRate: 0.12, rate: 0.12, baseTax: 1160 },
-                { incomeFrom: 47150, incomeTo: 100525, over: 47150, max: 100525, marginalRate: 0.22, rate: 0.22, baseTax: 5426 },
-                { incomeFrom: 100525, incomeTo: 191950, over: 100525, max: 191950, marginalRate: 0.24, rate: 0.24, baseTax: 17168.50 },
-                { incomeFrom: 191950, incomeTo: null, over: 191950, max: null, marginalRate: 0.32, rate: 0.32, baseTax: 39110.50 }
+                { incomeFrom: 0, incomeTo: 12400, over: 0, max: 12400, marginalRate: 0.10, rate: 0.10, baseTax: 0 },
+                { incomeFrom: 12400, incomeTo: 50400, over: 12400, max: 50400, marginalRate: 0.12, rate: 0.12, baseTax: 1240 },
+                { incomeFrom: 50400, incomeTo: 105700, over: 50400, max: 105700, marginalRate: 0.22, rate: 0.22, baseTax: 5800 },
+                { incomeFrom: 105700, incomeTo: 201775, over: 105700, max: 201775, marginalRate: 0.24, rate: 0.24, baseTax: 17966 },
+                { incomeFrom: 201775, incomeTo: 256225, over: 201775, max: 256225, marginalRate: 0.32, rate: 0.32, baseTax: 41024 },
+                { incomeFrom: 256225, incomeTo: 640600, over: 256225, max: 640600, marginalRate: 0.35, rate: 0.35, baseTax: 58448 },
+                { incomeFrom: 640600, incomeTo: null, over: 640600, max: null, marginalRate: 0.37, rate: 0.37, baseTax: 192979.25 }
+              ],
+              HEAD_OF_HOUSEHOLD: [
+                { incomeFrom: 0, incomeTo: 17700, over: 0, max: 17700, marginalRate: 0.10, rate: 0.10, baseTax: 0 },
+                { incomeFrom: 17700, incomeTo: 67450, over: 17700, max: 67450, marginalRate: 0.12, rate: 0.12, baseTax: 1770 },
+                { incomeFrom: 67450, incomeTo: 105700, over: 67450, max: 105700, marginalRate: 0.22, rate: 0.22, baseTax: 7740 },
+                { incomeFrom: 105700, incomeTo: 201750, over: 105700, max: 201750, marginalRate: 0.24, rate: 0.24, baseTax: 16155 },
+                { incomeFrom: 201750, incomeTo: 256200, over: 201750, max: 256200, marginalRate: 0.32, rate: 0.32, baseTax: 39207 },
+                { incomeFrom: 256200, incomeTo: 640600, over: 256200, max: 640600, marginalRate: 0.35, rate: 0.35, baseTax: 56631 },
+                { incomeFrom: 640600, incomeTo: null, over: 640600, max: null, marginalRate: 0.37, rate: 0.37, baseTax: 191171 }
+              ],
+              MARRIED_FILING_SEPARATELY: [
+                { incomeFrom: 0, incomeTo: 12400, over: 0, max: 12400, marginalRate: 0.10, rate: 0.10, baseTax: 0 },
+                { incomeFrom: 12400, incomeTo: 50400, over: 12400, max: 50400, marginalRate: 0.12, rate: 0.12, baseTax: 1240 },
+                { incomeFrom: 50400, incomeTo: 105700, over: 50400, max: 105700, marginalRate: 0.22, rate: 0.22, baseTax: 5800 },
+                { incomeFrom: 105700, incomeTo: 201775, over: 105700, max: 201775, marginalRate: 0.24, rate: 0.24, baseTax: 17966 },
+                { incomeFrom: 201775, incomeTo: 256225, over: 201775, max: 256225, marginalRate: 0.32, rate: 0.32, baseTax: 41024 },
+                { incomeFrom: 256225, incomeTo: 384350, over: 256225, max: 384350, marginalRate: 0.35, rate: 0.35, baseTax: 58448 },
+                { incomeFrom: 384350, incomeTo: null, over: 384350, max: null, marginalRate: 0.37, rate: 0.37, baseTax: 103291.75 }
               ]
             }
           },
@@ -163,6 +197,15 @@ export const federalTaxPackage2026: ITaxRulePackage = {
           createdAt: "2026-01-01T00:00:00.000Z",
           createdBy: "SYSTEM_GOV_INGESTION",
           citations: [
+            {
+              authority: "IRS",
+              title: "IRS Revenue Procedure 2025-32 (2026 Inflation Adjustments) & IR-2025-103",
+              statuteReference: "26 U.S. Code § 1(j)(2), § 63(c)(2), § 3402",
+              sourceUrl: "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+              publicationDate: "2025-10-09",
+              citationTier: "TIER_1_OFFICIAL",
+              excerpt: "Tax rate tables and standard deduction amounts ($16,100 single/MFS, $24,150 HOH, $32,200 MFJ) for taxable years beginning in 2026."
+            },
             {
               authority: "IRS",
               title: "IRS Publication 15-T (Federal Income Tax Withholding Methods) 2026",
@@ -176,9 +219,33 @@ export const federalTaxPackage2026: ITaxRulePackage = {
           testCases: [
             {
               id: "tc-fed-fit-01",
-              description: "Standard FIT withholding calculation",
+              description: "Single filer first bracket withholding ($5,000 taxable wages)",
               inputPayload: { grossWages: 5000, filingStatus: "SINGLE" },
               expectedOutput: { taxAmount: 500.0, taxableWages: 5000 }
+            },
+            {
+              id: "tc-fed-fit-02",
+              description: "Single filer second bracket withholding ($20,000 taxable wages)",
+              inputPayload: { grossWages: 20000, filingStatus: "SINGLE" },
+              expectedOutput: { taxAmount: 2152.0, taxableWages: 20000 }
+            },
+            {
+              id: "tc-fed-fit-03",
+              description: "MFJ third bracket withholding ($120,000 taxable wages)",
+              inputPayload: { grossWages: 120000, filingStatus: "MARRIED_FILING_JOINTLY" },
+              expectedOutput: { taxAmount: 15824.0, taxableWages: 120000 }
+            },
+            {
+              id: "tc-fed-fit-04",
+              description: "Head of Household 22% bracket ($80,000 taxable wages)",
+              inputPayload: { grossWages: 80000, filingStatus: "HEAD_OF_HOUSEHOLD" },
+              expectedOutput: { taxAmount: 10501.0, taxableWages: 80000 }
+            },
+            {
+              id: "tc-fed-fit-05",
+              description: "Married Filing Separately top 37% bracket ($400,000 taxable wages)",
+              inputPayload: { grossWages: 400000, filingStatus: "MARRIED_FILING_SEPARATELY" },
+              expectedOutput: { taxAmount: 109082.25, taxableWages: 400000 }
             }
           ]
         }
@@ -190,7 +257,7 @@ export const federalTaxPackage2026: ITaxRulePackage = {
       category: "MILEAGE",
       taxType: "MILEAGE_REIMBURSEMENT",
       jurisdictionCode: "US-FED",
-      description: "IRS standard mileage rate for business use of a vehicle (67 cents per mile).",
+      description: "IRS standard mileage rate for business use of an automobile (72.5 cents/mile Jan-Jun 2026 under Notice 2026-10; 76 cents/mile Jul-Dec 2026 under Announcement 2026-11).",
       versions: [
         {
           versionCode: "IRS-MILEAGE-2026-v1",
@@ -198,30 +265,63 @@ export const federalTaxPackage2026: ITaxRulePackage = {
           status: "DRAFT",
           ruleType: "PER_MILE_RATE",
           ruleData: {
-            rate: 0.67,
-            ratePerMile: 0.67
+            rate: 0.725,
+            ratePerMile: 0.725
           },
           effectiveFrom: "2026-01-01T00:00:00.000Z",
-          effectiveTo: null,
-          createdAt: "2026-01-01T00:00:00.000Z",
+          effectiveTo: "2026-06-30T23:59:59.999Z",
+          createdAt: "2025-12-29T00:00:00.000Z",
           createdBy: "SYSTEM_GOV_INGESTION",
           citations: [
             {
               authority: "IRS",
-              title: "IRS Notice 2026-08 Standard Mileage Rates",
-              statuteReference: "Rev. Proc. 2019-46; IRS Notice 2026-08",
-              sourceUrl: "https://www.irs.gov/newsroom/standard-mileage-rates",
-              publicationDate: "2025-12-20",
+              title: "IRS Notice 2026-10 (IR-2025-128) Standard Mileage Rates",
+              statuteReference: "Rev. Proc. 2019-46; IRS Notice 2026-10",
+              sourceUrl: "https://www.irs.gov/tax-professionals/standard-mileage-rates",
+              publicationDate: "2025-12-29",
               citationTier: "TIER_1_OFFICIAL",
-              excerpt: "The standard mileage rate for business use of a van, pickup or panel truck will be 67 cents per mile."
+              excerpt: "Beginning Jan. 1, 2026, the standard mileage rate for the business use of a car, van, pickup or panel truck is 72.5 cents per mile (through June 30, 2026)."
             }
           ],
           testCases: [
             {
               id: "tc-fed-mileage-01",
-              description: "100 business miles calculation",
+              description: "100 business miles calculation (H1 2026 at 72.5 cents/mile)",
               inputPayload: { miles: 100 },
-              expectedOutput: { reimbursementAmount: 67.0, miles: 100, ratePerMile: 0.67 }
+              expectedOutput: { reimbursementAmount: 72.5, miles: 100, ratePerMile: 0.725 }
+            }
+          ]
+        },
+        {
+          versionCode: "IRS-MILEAGE-2026-v2",
+          versionNumber: 2,
+          status: "DRAFT",
+          ruleType: "PER_MILE_RATE",
+          ruleData: {
+            rate: 0.76,
+            ratePerMile: 0.76
+          },
+          effectiveFrom: "2026-07-01T00:00:00.000Z",
+          effectiveTo: "2026-12-31T23:59:59.999Z",
+          createdAt: "2026-07-13T00:00:00.000Z",
+          createdBy: "SYSTEM_GOV_INGESTION",
+          citations: [
+            {
+              authority: "IRS",
+              title: "IRS Announcement 2026-11 (IRB 2026-29; IR-2026-29) Mid-Year Standard Mileage Rates",
+              statuteReference: "Rev. Proc. 2019-46; IRS Announcement 2026-11",
+              sourceUrl: "https://www.irs.gov/tax-professionals/standard-mileage-rates",
+              publicationDate: "2026-07-13",
+              citationTier: "TIER_1_OFFICIAL",
+              excerpt: "For the period July 1, 2026 through December 31, 2026, the standard mileage rate for business use of a car, van, pickup or panel truck is 76 cents per mile."
+            }
+          ],
+          testCases: [
+            {
+              id: "tc-fed-mileage-02",
+              description: "100 business miles calculation (H2 2026 at 76 cents/mile)",
+              inputPayload: { miles: 100 },
+              expectedOutput: { reimbursementAmount: 76.0, miles: 100, ratePerMile: 0.76 }
             }
           ]
         }
@@ -233,7 +333,7 @@ export const federalTaxPackage2026: ITaxRulePackage = {
       category: "COMPLIANCE_REPORTING",
       taxType: "INFORMATION_RETURN_1099",
       jurisdictionCode: "US-FED",
-      description: "Statutory threshold for required Form 1099-NEC nonemployee compensation reporting ($600.00).",
+      description: "Statutory threshold for required Form 1099-NEC nonemployee compensation reporting ($2,000.00 under Pub. L. 119-21 for payments after Dec. 31, 2025).",
       versions: [
         {
           versionCode: "FED-1099-NEC-THRESHOLD-2026-v1",
@@ -241,7 +341,7 @@ export const federalTaxPackage2026: ITaxRulePackage = {
           status: "DRAFT",
           ruleType: "THRESHOLD",
           ruleData: {
-            threshold: 600.0
+            threshold: 2000.0
           },
           effectiveFrom: "2026-01-01T00:00:00.000Z",
           effectiveTo: null,
@@ -251,25 +351,25 @@ export const federalTaxPackage2026: ITaxRulePackage = {
             {
               authority: "IRS",
               title: "IRS Instructions for Forms 1099-MISC and 1099-NEC (2026)",
-              statuteReference: "26 U.S. Code § 6041(a); Treas. Reg. § 1.6041-1",
+              statuteReference: "26 U.S. Code §§ 6041(a), 6041A(a); Pub. L. 119-21",
               sourceUrl: "https://www.irs.gov/instructions/i1099msc",
               publicationDate: "2025-12-15",
               citationTier: "TIER_1_OFFICIAL",
-              excerpt: "File Form 1099-NEC for each person in the course of your trade or business to whom you have paid at least $600 in services performed by someone who is not your employee."
+              excerpt: "For payments made after December 31, 2025, file Form 1099-NEC for each person in the course of your trade or business to whom you have paid at least $2,000 in services performed by someone who is not your employee."
             }
           ],
           testCases: [
             {
               id: "tc-fed-1099-01",
-              description: "Compensation exactly equals statutory threshold",
-              inputPayload: { amount: 600.0 },
-              expectedOutput: { thresholdMet: true, amount: 600.0, threshold: 600.0 }
+              description: "Compensation exactly equals 2026 $2,000 statutory threshold",
+              inputPayload: { amount: 2000.0 },
+              expectedOutput: { thresholdMet: true, amount: 2000.0, threshold: 2000.0 }
             },
             {
               id: "tc-fed-1099-02",
-              description: "Compensation strictly below statutory threshold",
-              inputPayload: { amount: 599.99 },
-              expectedOutput: { thresholdMet: false, amount: 599.99, threshold: 600.0 }
+              description: "Compensation strictly below 2026 $2,000 statutory threshold",
+              inputPayload: { amount: 1999.99 },
+              expectedOutput: { thresholdMet: false, amount: 1999.99, threshold: 2000.0 }
             }
           ]
         }
@@ -332,4 +432,3 @@ export const federalTaxPackage2026: ITaxRulePackage = {
     }
   ]
 };
-

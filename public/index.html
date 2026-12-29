@@ -6,27 +6,33 @@
   <title>TaxShield Ledger — Tax Rule Package Server</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --card-bg: rgba(17, 24, 39, 0.75);
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.2);
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent: #818cf8;
+      --accent-glow: rgba(129, 140, 248, 0.18);
       --success: #34d399;
-      --code-bg: rgba(0, 0, 0, 0.4);
+      --success-bg: rgba(52, 211, 153, 0.16);
+      --success-border: rgba(52, 211, 153, 0.35);
+      --code-bg: rgba(15, 23, 42, 0.72);
+      --focus-ring: #a5b4fc;
     }
     @media (prefers-color-scheme: light) {
       :root {
         --bg: #f8fafc;
-        --card-bg: rgba(255, 255, 255, 0.85);
-        --border: rgba(0, 0, 0, 0.08);
+        --card-bg: #ffffff;
+        --border: rgba(15, 23, 42, 0.12);
         --text: #0f172a;
-        --text-muted: #64748b;
-        --accent: #0284c7;
-        --accent-glow: rgba(2, 132, 199, 0.15);
-        --success: #059669;
-        --code-bg: rgba(241, 245, 249, 0.9);
+        --text-muted: #475569;
+        --accent: #4338ca;
+        --accent-glow: rgba(67, 56, 202, 0.12);
+        --success: #047857;
+        --success-bg: rgba(4, 120, 87, 0.1);
+        --success-border: rgba(4, 120, 87, 0.28);
+        --code-bg: #f1f5f9;
+        --focus-ring: #4338ca;
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -48,18 +54,16 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 16px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       padding: 2.5rem;
-      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.28);
     }
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 4px 10px;
-      background: rgba(52, 211, 153, 0.15);
-      border: 1px solid rgba(52, 211, 153, 0.3);
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
       color: var(--success);
       font-size: 0.8rem;
       font-weight: 600;
@@ -71,7 +75,6 @@
       height: 8px;
       background: var(--success);
       border-radius: 50%;
-      box-shadow: 0 0 8px var(--success);
     }
     h1 {
       font-size: 1.75rem;
@@ -85,10 +88,13 @@
       margin-bottom: 2rem;
     }
     h2 {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 600;
       margin: 1.5rem 0 0.75rem;
       color: var(--text);
+    }
+    .endpoint-list {
+      list-style: none;
     }
     .endpoint-card {
       background: var(--code-bg);
@@ -99,6 +105,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.9rem;
     }
@@ -106,12 +114,21 @@
       color: var(--accent);
       text-decoration: none;
       font-weight: 600;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
+      border-radius: 4px;
     }
     .endpoint-link:hover {
       text-decoration: underline;
+    }
+    .endpoint-link:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+    .endpoint-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
     .method {
       font-size: 0.75rem;
@@ -129,44 +146,49 @@
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="badge">
-      <span class="badge-dot"></span> Active & Ready
-    </div>
-    <h1>TaxShield Ledger</h1>
-    <p class="subtitle">Deterministic Tax Rule Package Distribution Server. Governed by <em>"Tax law is data, not application code."</em></p>
+  <main class="container">
+    <header>
+      <div class="badge" role="status">
+        <span class="badge-dot" aria-hidden="true"></span> Active &amp; Ready
+      </div>
+      <h1>TaxShield Ledger</h1>
+      <p class="subtitle">Deterministic Tax Rule Package Distribution Server. Governed by <em>&ldquo;Tax law is data, not application code.&rdquo;</em></p>
+    </header>
 
-    <h2>API Endpoints</h2>
+    <section aria-labelledby="endpoints-heading">
+      <h2 id="endpoints-heading">API Endpoints</h2>
+      <ul class="endpoint-list">
+        <li class="endpoint-card">
+          <a class="endpoint-link" href="/health">
+            <span class="method">GET</span> /health
+          </a>
+          <span class="endpoint-desc">Health Status</span>
+        </li>
+        <li class="endpoint-card">
+          <a class="endpoint-link" href="/packages">
+            <span class="method">GET</span> /packages
+          </a>
+          <span class="endpoint-desc">Catalog &amp; Manifests</span>
+        </li>
+        <li class="endpoint-card">
+          <span class="endpoint-desc">
+            <span class="method">GET</span> /packages/:fileName
+          </span>
+          <span class="endpoint-desc">Sealed .taxpack.json</span>
+        </li>
+      </ul>
+    </section>
 
-    <div class="endpoint-card">
-      <a class="endpoint-link" href="/health">
-        <span class="method">GET</span> /health
-      </a>
-      <span style="font-size: 0.8rem; color: var(--text-muted);">Health Status</span>
-    </div>
-
-    <div class="endpoint-card">
-      <a class="endpoint-link" href="/packages">
-        <span class="method">GET</span> /packages
-      </a>
-      <span style="font-size: 0.8rem; color: var(--text-muted);">Catalog & Manifests</span>
-    </div>
-
-    <div class="endpoint-card">
-      <span style="color: var(--text-muted); font-size: 0.85rem;">
-        <span class="method">GET</span> /packages/:fileName
-      </span>
-      <span style="font-size: 0.8rem; color: var(--text-muted);">Sealed .taxpack.json</span>
-    </div>
-
-    <div class="footer">
+    <footer class="footer">
       <span>Module 1: Versioned Tax Rules Engine</span>
       <span>Vercel Serverless</span>
-    </div>
-  </div>
+    </footer>
+  </main>
 </body>
 </html>

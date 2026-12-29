@@ -23,7 +23,7 @@ describe("diffEngine", () => {
     const wageCapDelta = diff.deltas.find((d) => d.field === "ruleData.wageCap");
     expect(wageCapDelta).toBeDefined();
     expect(wageCapDelta?.changeType).toBe("MODIFIED");
-    expect(wageCapDelta?.oldValue).toBe(176100);
+    expect(wageCapDelta?.oldValue).toBe(184500);
     expect(wageCapDelta?.newValue).toBe(192300);
   });
 

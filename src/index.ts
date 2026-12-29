@@ -70,7 +70,10 @@ export {
   computeSha256,
   computeVersionChecksum,
   computePackageChecksum,
-  verifyVersionChecksum
+  verifyVersionChecksum,
+  generatePackageSigningKeyPair,
+  signPackageChecksum,
+  verifyPackageSignature
 } from "./packaging/checksumService.js";
 
 export {

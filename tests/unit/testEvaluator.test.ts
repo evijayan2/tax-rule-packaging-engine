@@ -19,18 +19,18 @@ describe("testEvaluator", () => {
   });
 
   it("calculates Social Security flat rate with wage cap cutoff", () => {
-    const ssVersion = federalTaxPackage2026.rules[0].versions[0]; // cap 176,100
+    const ssVersion = federalTaxPackage2026.rules[0].versions[0]; // cap 184,500
     // Within cap
     const normal = evaluateRuleVersion(ssVersion, { grossWages: 3000, priorCumulativeWages: 50000 });
     expect(normal.taxAmount).toBe(186.0); // 3000 * 0.062
 
     // Reaching cap
-    const atCap = evaluateRuleVersion(ssVersion, { grossWages: 5000, priorCumulativeWages: 174000 });
-    expect(atCap.taxableWages).toBe(2100);
-    expect(atCap.taxAmount).toBe(130.2); // 2100 * 0.062
+    const atCap = evaluateRuleVersion(ssVersion, { grossWages: 5000, priorCumulativeWages: 182000 });
+    expect(atCap.taxableWages).toBe(2500);
+    expect(atCap.taxAmount).toBe(155.0); // 2500 * 0.062
 
     // Beyond cap
-    const pastCap = evaluateRuleVersion(ssVersion, { grossWages: 5000, priorCumulativeWages: 180000 });
+    const pastCap = evaluateRuleVersion(ssVersion, { grossWages: 5000, priorCumulativeWages: 190000 });
     expect(pastCap.taxableWages).toBe(0);
     expect(pastCap.taxAmount).toBe(0.0);
   });
@@ -62,9 +62,11 @@ describe("testEvaluator", () => {
   });
 
   it("calculates standard mileage", () => {
-    const mileageVersion = federalTaxPackage2026.rules.find(r => r.ruleCode === "IRS_MILEAGE")!.versions[0];
-    const res = evaluateRuleVersion(mileageVersion, { miles: 250 });
-    expect(res.reimbursementAmount).toBe(167.5); // 250 * 0.67
+    const mileageRule = federalTaxPackage2026.rules.find(r => r.ruleCode === "IRS_MILEAGE")!;
+    const h1 = evaluateRuleVersion(mileageRule.versions[0], { miles: 250 });
+    expect(h1.reimbursementAmount).toBe(181.25); // 250 * 0.725
+    const h2 = evaluateRuleVersion(mileageRule.versions[1], { miles: 250 });
+    expect(h2.reimbursementAmount).toBe(190.0); // 250 * 0.76
   });
 });
 

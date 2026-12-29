@@ -1,11 +1,15 @@
 import type { ITaxRulePackage, ITaxRuleVersion } from "../domain/types.js";
 import { runValidationPipeline, type IPipelineReport } from "../validation/validationPipeline.js";
 import { runPackageRegressionTests, type IRegressionRunReport } from "../testing/regressionRunner.js";
-import { computePackageChecksum, computeVersionChecksum } from "./checksumService.js";
+import { evaluateApprovalGate } from "../governance/approvalGate.js";
+import { computePackageChecksum, computeVersionChecksum, signPackageChecksum } from "./checksumService.js";
 
 export interface IBuildPackageOptions {
   publisherId: string;
   allowSingleOwnerOverride?: boolean;
+  allowUnsigned?: boolean;
+  signingPrivateKeyPem?: string;
+  signingKeyId?: string;
 }
 
 export interface ISealedPackageResult {
@@ -31,9 +35,9 @@ function sealVersion(version: ITaxRuleVersion, publisherId: string, timestamp: s
 
 /**
  * Builds, validates, tests, and cryptographically seals an immutable TaxRulePackage.
- * Fails closed if any validation checks or regression tests fail.
+ * Fails closed if validation, regression tests, approval gate, or signing requirements are not met.
  * @param draftPackage - The raw unsealed tax rule package.
- * @param options - Build options containing publisher identity.
+ * @param options - Build options containing publisher identity and signing config.
  * @returns Sealed package result.
  */
 export function buildTaxRulePackage(
@@ -57,7 +61,30 @@ export function buildTaxRulePackage(
     );
   }
 
-  // Step 3: Seal all versions and generate package manifest
+  // Step 3: Enforce Approval Gate (separation of duties unless explicitly overridden)
+  for (const rule of draftPackage.rules) {
+    for (const version of rule.versions) {
+      const gate = evaluateApprovalGate(version, validationReport, regressionReport, {
+        approverId: options.publisherId,
+        allowSingleOwnerOverride: options.allowSingleOwnerOverride === true
+      });
+      if (!gate.canApprove) {
+        throw new Error(
+          `Approval gate blocked ${rule.ruleCode}@${version.versionCode}: ${gate.reasons.join("; ")}`
+        );
+      }
+    }
+  }
+
+  // Step 4: Require cryptographic signing key unless explicitly building unsigned dev package
+  const signingKey = (options.signingPrivateKeyPem ?? process.env.TAXPACK_SIGNING_PRIVATE_KEY)?.trim();
+  if (!signingKey && options.allowUnsigned !== true) {
+    throw new Error(
+      "Refusing to build unsigned tax rule package. Configure TAXPACK_SIGNING_PRIVATE_KEY (or signingPrivateKeyPem), or explicitly set allowUnsigned: true (--unsigned) for non-production builds."
+    );
+  }
+
+  // Step 5: Seal all versions and generate package manifest
   const now = new Date().toISOString();
   const sealedRules = draftPackage.rules.map((rule) => ({
     ...rule,
@@ -71,9 +98,17 @@ export function buildTaxRulePackage(
   };
 
   const manifestChecksum = computePackageChecksum(intermediatePkg);
+  const manifestSignature = signingKey
+    ? signPackageChecksum(manifestChecksum, signingKey)
+    : undefined;
+  const signingKeyId = manifestSignature
+    ? (options.signingKeyId ?? process.env.TAXPACK_SIGNING_KEY_ID)
+    : undefined;
   const sealedPackage: ITaxRulePackage = {
     ...intermediatePkg,
-    manifestChecksum
+    manifestChecksum,
+    ...(manifestSignature ? { manifestSignature } : {}),
+    ...(signingKeyId ? { signingKeyId } : {})
   };
 
   return {

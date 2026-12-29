@@ -11,8 +11,8 @@ describe("regressionRunner", () => {
     const report = runPackageRegressionTests(federalTaxPackage2026);
     expect(report.passed).toBe(true);
     expect(report.failCount).toBe(0);
-    expect(report.passCount).toBe(12); // 3 SS + 2 Med + 1 FIT + 1 Mileage + 2 1099 Threshold + 3 FUTA
-    expect(report.totalTests).toBe(12);
+    expect(report.passCount).toBe(17); // 3 SS + 2 Med + 5 FIT + 2 Mileage + 2 1099 Threshold + 3 FUTA
+    expect(report.totalTests).toBe(17);
   });
 
   it("passes 100% of federal 2027 bundled regression tests", () => {

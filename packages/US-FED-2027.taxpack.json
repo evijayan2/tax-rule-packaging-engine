@@ -3,7 +3,7 @@
   "name": "United States Federal Statutory Tax Rules 2027",
   "version": "1.0.0",
   "jurisdictionCode": "US-FED",
-  "generatedAt": "2026-11-26T17:05:03.164Z",
+  "generatedAt": "2026-12-29T16:48:07.759Z",
   "jurisdictions": [
     {
       "code": "US-FED",
@@ -87,7 +87,7 @@
             }
           ],
           "checksum": "sha256:437e2d8fb56f5da62dc8b45f61449ae5e1363793a2019db7047e53866b1cbca6",
-          "publishedAt": "2026-11-26T17:05:03.164Z",
+          "publishedAt": "2026-12-29T16:48:07.759Z",
           "publishedBy": "SYSTEM_GOV_SEALER"
         }
       ]
@@ -150,7 +150,7 @@
             }
           ],
           "checksum": "sha256:b45eb121389dbb9786716749cf3745b93db024ecd270b5f6df81858e178a4071",
-          "publishedAt": "2026-11-26T17:05:03.164Z",
+          "publishedAt": "2026-12-29T16:48:07.759Z",
           "publishedBy": "SYSTEM_GOV_SEALER"
         }
       ]
@@ -415,7 +415,7 @@
             }
           ],
           "checksum": "sha256:62dae03c3f42cf68cf9032791db31cf461bb0e33a37339a5fb6731fc335dfa29",
-          "publishedAt": "2026-11-26T17:05:03.164Z",
+          "publishedAt": "2026-12-29T16:48:07.759Z",
           "publishedBy": "SYSTEM_GOV_SEALER"
         }
       ]
@@ -444,10 +444,10 @@
           "citations": [
             {
               "authority": "IRS",
-              "title": "IRS Notice 2026-11 & Notice 2027-XX Standard Mileage Rates",
-              "statuteReference": "Rev. Proc. 2019-46; IRS Notice 2026-11",
+              "title": "IRS Announcement 2026-11 (IRB 2026-29) & Notice 2027-XX Standard Mileage Rates",
+              "statuteReference": "Rev. Proc. 2019-46; IRS Announcement 2026-11",
               "sourceUrl": "https://www.irs.gov/tax-professionals/standard-mileage-rates",
-              "publicationDate": "2026-06-25",
+              "publicationDate": "2026-07-13",
               "citationTier": "TIER_1_OFFICIAL",
               "excerpt": "The standard mileage rate for business use of an automobile is 76 cents per mile."
             }
@@ -466,8 +466,8 @@
               }
             }
           ],
-          "checksum": "sha256:3f6661b3bc7e29a8bff525f3179fa2ff762601a43ad66a4e2adc9a6da86dc00e",
-          "publishedAt": "2026-11-26T17:05:03.164Z",
+          "checksum": "sha256:cf94e4bc6fad6a88dc0e885c48926e44e9f0f676b3eebd31793d41dc2ea02eaa",
+          "publishedAt": "2026-12-29T16:48:07.759Z",
           "publishedBy": "SYSTEM_GOV_SEALER"
         }
       ]
@@ -530,7 +530,7 @@
             }
           ],
           "checksum": "sha256:93e1382a79418382bd3510538ddb86be94c0d457d9dde2d922021210bc2de2cd",
-          "publishedAt": "2026-11-26T17:05:03.164Z",
+          "publishedAt": "2026-12-29T16:48:07.759Z",
           "publishedBy": "SYSTEM_GOV_SEALER"
         }
       ]
@@ -596,11 +596,13 @@
             }
           ],
           "checksum": "sha256:2cbd3c3e2ef204f6ff8a1b81a82f88ca57898e6d457a5dbc389807eed5d32150",
-          "publishedAt": "2026-11-26T17:05:03.164Z",
+          "publishedAt": "2026-12-29T16:48:07.759Z",
           "publishedBy": "SYSTEM_GOV_SEALER"
         }
       ]
     }
   ],
-  "manifestChecksum": "sha256:d1962236ffc9b492e0de5a64e1f8851a6294a77ec4a292354ddc61a9296feeb3"
+  "manifestChecksum": "sha256:2567ed7b33db2892fd2b767f28cac49c2071af347a1397824dfe064754d3dce7",
+  "manifestSignature": "ed25519:/F9RTpVEdyXEgn/kxWu4eZAPJE6ldLoFtmrv9B5j8qslsgCvztOT09fAy+AWN1ydsvzg9lYxEqkIg66XBdfhCA==",
+  "signingKeyId": "taxpack-ed25519-2026-12-29"
 }

@@ -89,11 +89,79 @@ export const parameterSchema = z.object({
 export const bracketSchema = z.object({
   filingStatus: filingStatusEnum,
   bracketSequence: z.number().int().positive(),
-  incomeFrom: z.number().nonnegative(),
-  incomeTo: z.number().positive().nullable().optional(),
-  baseTax: z.number().nonnegative(),
-  marginalRate: z.number().min(0).max(1)
+  incomeFrom: z.number().finite().nonnegative(),
+  incomeTo: z.number().finite().positive().nullable().optional(),
+  baseTax: z.number().finite().nonnegative(),
+  marginalRate: z.number().finite().min(0).max(1)
 });
+
+export const filingStatusBracketEntrySchema = z.object({
+  incomeFrom: z.number().finite().nonnegative().optional(),
+  incomeTo: z.number().finite().positive().nullable().optional(),
+  over: z.number().finite().nonnegative().optional(),
+  max: z.number().finite().positive().nullable().optional(),
+  marginalRate: z.number().finite().min(0).max(1).optional(),
+  rate: z.number().finite().min(0).max(1).optional(),
+  baseTax: z.number().finite().nonnegative()
+}).refine(
+  (b) => (b.incomeFrom !== undefined || b.over !== undefined) && (b.marginalRate !== undefined || b.rate !== undefined),
+  { message: "Bracket entry must specify incomeFrom/over and marginalRate/rate" }
+);
+
+export const flatRateRuleDataSchema = z.object({
+  rate: z.number().finite(),
+  wageCap: z.number().finite().optional(),
+  supplementalRate: z.number().finite().min(0).max(1).optional(),
+  statutoryCeiling: z.number().finite().min(0).max(1).optional(),
+  statutoryFloor: z.number().finite().min(0).max(1).optional(),
+  maxRate: z.number().finite().min(0).max(1).optional(),
+  minRate: z.number().finite().min(0).max(1).optional(),
+  county: z.string().min(1).optional(),
+  psdCode: z.string().min(1).optional(),
+  parameters: z.array(parameterSchema).optional()
+});
+
+export const bracketRuleDataSchema = z.object({
+  brackets: z.union([
+    z.array(bracketSchema).min(1),
+    z.record(filingStatusEnum, z.array(filingStatusBracketEntrySchema).min(1))
+  ]),
+  standardAllowances: z.record(filingStatusEnum, z.number().finite().nonnegative()).optional(),
+  parameters: z.array(parameterSchema).optional()
+});
+
+export const thresholdRuleDataSchema = z.object({
+  threshold: z.number().finite().nonnegative(),
+  rate: z.number().finite().min(0).max(1).optional(),
+  parameters: z.array(parameterSchema).optional()
+});
+
+export const perMileRuleDataSchema = z.object({
+  rate: z.number().finite().nonnegative().optional(),
+  ratePerMile: z.number().finite().nonnegative().optional(),
+  parameters: z.array(parameterSchema).optional()
+}).refine(
+  (d) => d.rate !== undefined || d.ratePerMile !== undefined,
+  { message: "PER_MILE_RATE ruleData must include rate or ratePerMile" }
+);
+
+export const standardAllowanceRuleDataSchema = z.object({
+  annualAllowance: z.number().finite().nonnegative().optional(),
+  standardAllowances: z.record(filingStatusEnum, z.number().finite().nonnegative()).optional(),
+  amount: z.number().finite().nonnegative().optional(),
+  parameters: z.array(parameterSchema).optional()
+}).refine(
+  (d) => d.annualAllowance !== undefined || d.standardAllowances !== undefined || d.amount !== undefined,
+  { message: "STANDARD_ALLOWANCE ruleData must include annualAllowance, standardAllowances, or amount" }
+);
+
+const ruleDataByType = {
+  FLAT_RATE: flatRateRuleDataSchema,
+  BRACKET_PERCENTAGE: bracketRuleDataSchema,
+  THRESHOLD: thresholdRuleDataSchema,
+  PER_MILE_RATE: perMileRuleDataSchema,
+  STANDARD_ALLOWANCE: standardAllowanceRuleDataSchema
+} as const;
 
 export const testCaseSchema = z.object({
   id: z.string().min(1, "Test case ID is required"),
@@ -119,6 +187,36 @@ export const ruleVersionSchema = z.object({
   approvedBy: z.string().nullable().optional(),
   publishedAt: z.string().datetime().nullable().optional(),
   publishedBy: z.string().nullable().optional()
+}).superRefine((val, ctx) => {
+  const fromMs = Date.parse(val.effectiveFrom);
+  if (!Number.isFinite(fromMs)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["effectiveFrom"],
+      message: "effectiveFrom must be a valid finite timestamp"
+    });
+  } else if (val.effectiveTo !== null && val.effectiveTo !== undefined) {
+    const toMs = Date.parse(val.effectiveTo);
+    if (!Number.isFinite(toMs) || toMs <= fromMs) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["effectiveTo"],
+        message: "effectiveTo must be strictly after effectiveFrom"
+      });
+    }
+  }
+
+  const dataSchema = ruleDataByType[val.ruleType];
+  const parsedData = dataSchema.safeParse(val.ruleData);
+  if (!parsedData.success) {
+    for (const issue of parsedData.error.issues) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["ruleData", ...issue.path],
+        message: issue.message
+      });
+    }
+  }
 });
 
 export const ruleSchema = z.object({
@@ -139,6 +237,8 @@ export const taxRulePackageSchema = z.object({
   jurisdictions: z.array(jurisdictionSchema).min(1, "At least one jurisdiction required"),
   rules: z.array(ruleSchema).min(1, "At least one tax rule required"),
   manifestChecksum: z.string().optional(),
+  manifestSignature: z.string().optional(),
+  signingKeyId: z.string().optional(),
   generatedAt: z.string().datetime()
 });
 

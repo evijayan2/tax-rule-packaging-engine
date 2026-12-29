@@ -230,10 +230,10 @@ export const federalTaxPackage2027: ITaxRulePackage = {
           citations: [
             {
               authority: "IRS",
-              title: "IRS Notice 2026-11 & Notice 2027-XX Standard Mileage Rates",
-              statuteReference: "Rev. Proc. 2019-46; IRS Notice 2026-11",
+              title: "IRS Announcement 2026-11 (IRB 2026-29) & Notice 2027-XX Standard Mileage Rates",
+              statuteReference: "Rev. Proc. 2019-46; IRS Announcement 2026-11",
               sourceUrl: "https://www.irs.gov/tax-professionals/standard-mileage-rates",
-              publicationDate: "2026-06-25",
+              publicationDate: "2026-07-13",
               citationTier: "TIER_1_OFFICIAL",
               excerpt: "The standard mileage rate for business use of an automobile is 76 cents per mile."
             }

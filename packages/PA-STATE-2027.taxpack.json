@@ -221,5 +221,7 @@
       ]
     }
   ],
-  "manifestChecksum": "sha256:20c1110a43ffda7dd53fe9efcb10eaa01284da9a3d9acef5734c03a02c9086f7"
+  "manifestChecksum": "sha256:20c1110a43ffda7dd53fe9efcb10eaa01284da9a3d9acef5734c03a02c9086f7",
+  "manifestSignature": "ed25519:GSItJVeKRFPoPJrt0oONUDW2nFS2vAD8clf3RYUIKUzjm15xl2U9EVF+rEyJ0SjMXtvKM94mfaeBZ3Z+t/URAw==",
+  "signingKeyId": "taxpack-ed25519-2026-12-29"
 }

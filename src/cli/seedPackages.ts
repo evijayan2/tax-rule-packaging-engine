@@ -37,10 +37,13 @@ export function generateSeedPackages(): void {
     { name: "FL-STATE-2026.taxpack.json", pkg: floridaTaxPackage2026, label: "Florida 2026" },
   ];
 
+  const allowUnsigned = process.env.TAXPACK_ALLOW_UNSIGNED === "1";
+
   for (const item of packagesToBuild) {
     const result = buildTaxRulePackage(item.pkg, {
       publisherId,
-      allowSingleOwnerOverride: true
+      allowSingleOwnerOverride: process.env.TAXPACK_ALLOW_SINGLE_OWNER_OVERRIDE === "1",
+      allowUnsigned
     });
     const targetPath = join(outputDir, item.name);
     writeFileSync(targetPath, result.exportedJson, "utf8");

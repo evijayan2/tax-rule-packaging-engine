@@ -69,13 +69,24 @@ function handleDiff(basePath: string, targetPath: string): void {
 /**
  * Command: Build and cryptographically seal a package file.
  */
-function handleBuild(filePath: string, outPath?: string): void {
+function handleBuild(filePath: string, restArgs: string[]): void {
+  const flags = new Set(restArgs.filter((a) => a.startsWith("--")));
+  const positional = restArgs.filter((a) => !a.startsWith("--"));
+  const outPath = positional[0];
+  const allowUnsigned = flags.has("--unsigned");
+  const allowSingleOwnerOverride = flags.has("--allow-single-owner-override");
+
   const pkg = loadPackageFile(filePath);
-  const result = buildTaxRulePackage(pkg, { publisherId: "CLI_PUBLISHER", allowSingleOwnerOverride: true });
+  const result = buildTaxRulePackage(pkg, {
+    publisherId: process.env.TAXPACK_PUBLISHER_ID?.trim() || "CLI_PUBLISHER",
+    allowUnsigned,
+    allowSingleOwnerOverride
+  });
   const destination = outPath ?? filePath.replace(/\.json$/, ".taxpack.json");
   writeFileSync(destination, result.exportedJson, "utf8");
   logger.info(`Sealed package successfully created: ${destination}`, {
-    manifestChecksum: result.package.manifestChecksum
+    manifestChecksum: result.package.manifestChecksum,
+    signed: Boolean(result.package.manifestSignature)
   });
 }
 
@@ -128,8 +139,8 @@ export async function main(): Promise<void> {
       handleDiff(arg1, arg2);
       break;
     case "build":
-      if (!arg1) return logger.error("Usage: taxpack build <file.json> [out.taxpack.json]");
-      handleBuild(arg1, arg2);
+      if (!arg1) return logger.error("Usage: taxpack build <file.json> [out.taxpack.json] [--unsigned] [--allow-single-owner-override]");
+      handleBuild(arg1, process.argv.slice(4));
       break;
     case "ingest":
       if (!arg1) return logger.error("Usage: taxpack ingest <authority: IRS|PA|TX|DE> [taxYear] [outFile.json]");

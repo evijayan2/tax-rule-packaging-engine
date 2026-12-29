@@ -20,7 +20,7 @@ describe("irsAdapter", () => {
     const ss = rules.find((r) => r.ruleCode === "FED_FICA_SS");
     expect(ss).toBeDefined();
     expect(ss?.rate).toBe(0.062);
-    expect(ss?.wageCap).toBe(176100);
+    expect(ss?.wageCap).toBe(184500);
     expect(ss?.citation.citationTier).toBe("TIER_1_OFFICIAL");
     expect(ss?.citation.statuteReference).toBe("26 U.S. Code § 3101(a)");
 
@@ -30,7 +30,7 @@ describe("irsAdapter", () => {
 
     const mileage = rules.find((r) => r.ruleCode === "IRS_MILEAGE");
     expect(mileage).toBeDefined();
-    expect(mileage?.rate).toBe(0.67);
+    expect(mileage?.rate).toBe(0.725);
   });
 });
 

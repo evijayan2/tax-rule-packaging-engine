@@ -106,7 +106,7 @@ function extractMileageRule(
     citation: {
       authority: "IRS",
       title: doc.title,
-      statuteReference: "Rev. Proc. 2019-46; Notice 2026-08",
+      statuteReference: "Rev. Proc. 2019-46; IRS Notice 2026-10",
       sourceUrl: doc.sourceUrl,
       documentHash: doc.documentHash,
       publicationDate: doc.publicationDate,
@@ -146,9 +146,9 @@ export class IrsSourceAdapter implements IAuthorityAdapter {
   public async fetchSimulatedNotice(taxYear: number): Promise<IRawRegulatoryDocument> {
     const content = `
 Official IRS Notice ${taxYear}-01: Social security tax rate is 6.2% for employees.
-The social security wage base limit is $176,100 for tax year ${taxYear}.
+The social security wage base limit is $184,500 for tax year ${taxYear}.
 The Medicare tax rate is 1.45% for employees and employers.
-The standard mileage rate for business use of an automobile is 67 cents per mile.
+The standard mileage rate for business use of an automobile is 72.5 cents per mile.
 `;
     return {
       authority: "IRS",

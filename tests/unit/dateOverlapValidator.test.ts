@@ -71,5 +71,49 @@ describe("dateOverlapValidator", () => {
     expect(res.isValid).toBe(false);
     expect(res.issues[0].code).toBe("DATE_OVERLAP_COLLISION");
   });
+
+  it("fails on inverted date range where effectiveTo <= effectiveFrom", () => {
+    const inverted: ITaxRuleVersion = {
+      ...baseVersion,
+      versionCode: "TEST-inverted",
+      effectiveFrom: "2026-07-01T00:00:00.000Z",
+      effectiveTo: "2026-06-01T00:00:00.000Z"
+    };
+
+    const rule: ITaxRule = {
+      ruleCode: "TEST_RULE",
+      name: "Test Rule",
+      category: "WITHHOLDING",
+      taxType: "STATE_INCOME_TAX",
+      jurisdictionCode: "PA",
+      versions: [inverted]
+    };
+
+    const res = validateRuleDateRanges(rule);
+    expect(res.isValid).toBe(false);
+    expect(res.issues[0].code).toBe("INVALID_DATE_RANGE");
+  });
+
+  it("fails on invalid effectiveFrom timestamp", () => {
+    const badDate: ITaxRuleVersion = {
+      ...baseVersion,
+      versionCode: "TEST-invalid",
+      effectiveFrom: "not-a-date",
+      effectiveTo: null
+    };
+
+    const rule: ITaxRule = {
+      ruleCode: "TEST_RULE",
+      name: "Test Rule",
+      category: "WITHHOLDING",
+      taxType: "STATE_INCOME_TAX",
+      jurisdictionCode: "PA",
+      versions: [badDate]
+    };
+
+    const res = validateRuleDateRanges(rule);
+    expect(res.isValid).toBe(false);
+    expect(res.issues[0].code).toBe("INVALID_DATE_RANGE");
+  });
 });
 

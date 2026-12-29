@@ -84,12 +84,48 @@ describe("Package Distribution Server", () => {
     expect(pkg.packageCode).toBe("US-FED-2026");
   });
 
-  it("returns 404 with friendly hint on non-existent package download", async () => {
+  it("returns 404 with friendly hint and no echoed filename on non-existent package download", async () => {
     const res = await fetch(`${baseUrl}/packages/NON-EXISTENT.taxpack.json`);
     expect(res.status).toBe(404);
-    const body = (await res.json()) as { error: string; hint: string };
+    const body = (await res.json()) as { error: string; hint: string; requested?: string };
     expect(body.error).toBe("Package not found");
     expect(body.hint).toBeDefined();
+    expect(body.requested).toBeUndefined();
+  });
+
+  it("sets security and no-store headers on API responses", async () => {
+    const res = await fetch(`${baseUrl}/health`);
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("x-frame-options")).toBe("DENY");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+  });
+
+  it("rejects malformed percent-encoding with 400", async () => {
+    const res = await fetch(`${baseUrl}/packages/%E0%A4%A`);
+    expect(res.status).toBe(400);
+  });
+
+  it("rejects path traversal and dotfiles", async () => {
+    const dotRes = await fetch(`${baseUrl}/packages/.env`);
+    expect(dotRes.status).toBe(404);
+    const travRes = await fetch(`${baseUrl}/packages/..%2Fpackage.json`);
+    expect(travRes.status).toBe(404);
+  });
+
+  it("rejects unsupported HTTP methods with 405", async () => {
+    const res = await fetch(`${baseUrl}/packages`, { method: "POST" });
+    expect(res.status).toBe(405);
+  });
+
+  it("serves allowlisted index.html on / with HTML CSP", async () => {
+    const res = await fetch(`${baseUrl}/`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/html");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    const html = await res.text();
+    expect(html).toContain("TaxShield Ledger");
   });
 });
 

@@ -17,7 +17,8 @@ describe("Texas and Delaware Reference Packages", () => {
 
     const sealed = buildTaxRulePackage(texasTaxPackage2026, {
       publisherId: "TEST_SEALER",
-      allowSingleOwnerOverride: true
+      allowSingleOwnerOverride: true,
+      allowUnsigned: true
     });
     expect(sealed.package.manifestChecksum?.startsWith("sha256:")).toBe(true);
   });
@@ -33,7 +34,8 @@ describe("Texas and Delaware Reference Packages", () => {
 
     const sealed = buildTaxRulePackage(delawareTaxPackage2026, {
       publisherId: "TEST_SEALER",
-      allowSingleOwnerOverride: true
+      allowSingleOwnerOverride: true,
+      allowUnsigned: true
     });
     expect(sealed.package.manifestChecksum?.startsWith("sha256:")).toBe(true);
   });

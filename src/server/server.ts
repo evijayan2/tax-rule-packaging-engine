@@ -32,8 +32,56 @@ const ALLOWED_STATIC_FILES = new Map<string, { fileName: string; contentType: st
   ["/index.html", { fileName: "index.html", contentType: "text/html; charset=utf-8" }],
 ]);
 
+// Rate limiter: max 100 requests per 15 minutes per IP
+const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT_MAX = 100;
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+
 const API_CSP = "default-src 'none'; frame-ancestors 'none'";
 const HTML_CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
+
+/**
+ * Checks rate limit per IP address.
+ * Returns true if rate limited, false if allowed.
+ */
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = rateLimitStore.get(ip);
+  if (!entry) {
+    rateLimitStore.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  if (now > entry.resetAt) {
+    rateLimitStore.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  if (entry.count >= RATE_LIMIT_MAX) {
+    return true; // rate limited
+  }
+  rateLimitStore.set(ip, { count: entry.count + 1, resetAt: entry.resetAt });
+  return false;
+}
+
+/**
+ * Cached package catalog - built once at startup and reused.
+ * Avoids synchronous re-reads on every request.
+ */
+let packageCatalog: IPackageCatalogItem[] | null = null;
+let catalogLastBuilt: number = 0;
+const CATALOG_TTL_MS = 60 * 60 * 1000; // 1 hour cache
+
+/**
+ * Gets the package catalog, using cache if fresh.
+ */
+export function getPackageCatalog(packagesDir: string): IPackageCatalogItem[] {
+  const now = Date.now();
+  if (packageCatalog && now - catalogLastBuilt < CATALOG_TTL_MS) {
+    return packageCatalog;
+  }
+  packageCatalog = buildPackageCatalog(packagesDir);
+  catalogLastBuilt = now;
+  return packageCatalog;
+}
 
 /**
  * Resolves the default packages directory location.
@@ -268,6 +316,16 @@ function hasOversizedBody(req: IncomingMessage, res: ServerResponse): boolean {
  */
 export function createPackageRequestHandler(packagesDir: string, publicDir: string = getDefaultPublicDir()) {
   return (req: IncomingMessage, res: ServerResponse): void => {
+    const ip = req.socket?.remoteAddress ?? 'unknown';
+    
+    // Rate limit check
+    if (checkRateLimit(ip)) {
+      sendJson(res, 429, {
+        error: "Too many requests. Rate limit exceeded: 100 requests per 15 minutes."
+      });
+      return;
+    }
+
     try {
       setCorsHeaders(req, res);
       setSecurityHeaders(res, false);
@@ -314,7 +372,7 @@ export function createPackageRequestHandler(packagesDir: string, publicDir: stri
       }
 
       if (pathname === "/packages" || pathname === "/packages/" || pathname === "/api/v1/packages") {
-        const catalog = buildPackageCatalog(packagesDir);
+        const catalog = getPackageCatalog(packagesDir);
         sendJson(res, 200, { packages: catalog, count: catalog.length });
         return;
       }

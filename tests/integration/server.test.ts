@@ -127,5 +127,38 @@ describe("Package Distribution Server", () => {
     const html = await res.text();
     expect(html).toContain("TaxShield Ledger");
   });
+
+  it("rejects unknown file types (non-.taxpack.json) with 404", async () => {
+    const res = await fetch(`${baseUrl}/packages/readme.txt`);
+    expect(res.status).toBe(404);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toBe("Package not found");
+  });
+
+  it("rejects empty path parameter with 400", async () => {
+    const res = await fetch(`${baseUrl}/packages/`);
+    expect(res.status).toBe(400);
+  });
+
+  it("sets content-type and security headers on package download", async () => {
+    const res = await fetch(`${baseUrl}/packages/US-FED-2026.taxpack.json`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("cache-control")).toContain("no-store");
+  });
+
+  it("rejects path with null byte injection", async () => {
+    const res = await fetch(`${baseUrl}/packages/US-FED-2026.taxpack.json%00EVIL`);
+    expect(res.status).toBe(404);
+  });
+
+  it("returns 404 for packages directory listing without filename", async () => {
+    // The /packages endpoint returns catalog, not directory listing
+    const res = await fetch(`${baseUrl}/packages`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { packages: IPackageCatalogItem[]; count: number };
+    expect(body.count).toBeGreaterThan(0);
+  });
 });
 

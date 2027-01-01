@@ -385,6 +385,10 @@ export function createPackageRequestHandler(packagesDir: string, publicDir: stri
           sendJson(res, 400, { error: "Malformed package path encoding" });
           return;
         }
+        if (!fileName) {
+          sendJson(res, 400, { error: "Package file name is required" });
+          return;
+        }
         handlePackageDownload(fileName, packagesDir, res);
         return;
       }

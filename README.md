@@ -4,7 +4,7 @@ Module 1 of the TaxShield Ledger Versioned Tax Rules Architecture.
 
 Governed by the core dogma: **"Tax law is data, not application code."**
 
-This standalone engine provides production-grade tools to author, validate, test, diff, and cryptographically seal tax rules into immutable data packages. These packages are consumed downstream by **Module 2: The Calculation Engine** in `shared-core` (and by extension both OSS and SaaS distributions).
+This standalone engine provides production-grade tools to author, validate, test, diff, and cryptographically seal tax rules into immutable data packages. These packages are consumed downstream by **Module 2: The Calculation Engine** in `taxshield-ledger-core` (and by extension both OSS and SaaS distributions).
 
 ---
 

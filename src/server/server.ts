@@ -371,7 +371,7 @@ export function createPackageRequestHandler(packagesDir: string, publicDir: stri
         return;
       }
 
-      if (pathname === "/packages" || pathname === "/packages/" || pathname === "/api/v1/packages") {
+      if (pathname === "/packages" || pathname === "/api/v1/packages") {
         const catalog = getPackageCatalog(packagesDir);
         sendJson(res, 200, { packages: catalog, count: catalog.length });
         return;

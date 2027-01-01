@@ -146,7 +146,7 @@ Build the immutable, canonical `.taxpack.json` package with sorted keys and SHA-
 pnpm cli build ./draft-<state>.json ./packages/<STATE>-STATE-2026.taxpack.json
 ```
 
-The resulting file is ready for downstream consumption by `shared-core`.
+The resulting file is ready for downstream consumption by `taxshield-ledger-core`.
 
 ---
 
